@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#16121f">
+    <meta name="description" content="Online Code Runner — write and run JavaScript, Python and HTML/CSS/JS right in your browser. Free for every student, no signup, nothing to install.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238b5cf6'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='28' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+    <title>Code Runner — Run JavaScript, Python &amp; Web Code in Your Browser</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="shell">
+        <header class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Atharva's Coding Playground</p>
+                <h1>Code <span>Runner</span></h1>
+                <p class="subtitle">Write code, hit Run, see it happen — JavaScript, Python and web pages, right in your browser. Free for every student.</p>
+            </div>
+            <div class="hero-actions">
+                <button class="btn primary big-run" id="runBtn" type="button">▶ Run <span class="kbd-hint">Ctrl+Enter</span></button>
+            </div>
+        </header>
+
+        <div class="toolbar card">
+            <div class="lang-tabs" role="tablist" aria-label="Language">
+                <button type="button" class="lang-tab active" data-lang="js" role="tab" aria-selected="true">JavaScript</button>
+                <button type="button" class="lang-tab" data-lang="py" role="tab" aria-selected="false">Python</button>
+                <button type="button" class="lang-tab" data-lang="web" role="tab" aria-selected="false">Web (HTML/CSS/JS)</button>
+            </div>
+            <div class="toolbar-actions">
+                <select id="exampleSelect" aria-label="Load an example"></select>
+                <button type="button" class="btn ghost small" id="copyBtn">Copy code</button>
+                <button type="button" class="btn ghost small" id="downloadBtn">Download</button>
+                <label class="btn ghost small upload-btn">Upload
+                    <input type="file" id="uploadInput" accept=".js,.py,.html,.htm,.txt" hidden>
+                </label>
+                <button type="button" class="btn ghost small danger-text" id="clearBtn">Clear</button>
+                <span class="font-controls" role="group" aria-label="Editor font size">
+                    <button type="button" class="btn ghost tiny" id="fontDownBtn" aria-label="Decrease font size">A−</button>
+                    <button type="button" class="btn ghost tiny" id="fontUpBtn" aria-label="Increase font size">A+</button>
+                </span>
+            </div>
+        </div>
+
+        <div class="web-subtabs" id="webSubtabs" hidden>
+            <button type="button" class="web-subtab active" data-webfile="html">index.html</button>
+            <button type="button" class="web-subtab" data-webfile="css">style.css</button>
+            <button type="button" class="web-subtab" data-webfile="js">script.js</button>
+        </div>
+
+        <div class="workspace">
+            <section class="editor-card card" aria-label="Code editor">
+                <div class="editor-head">
+                    <span class="file-name mono" id="fileName">main.js</span>
+                    <span class="save-state" id="saveState">Saved ✓</span>
+                    <span class="editor-stats mono" id="editorStats">0 lines</span>
+                </div>
+                <div class="editor-body">
+                    <div class="gutter" id="gutter" aria-hidden="true">1</div>
+                    <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
+                              aria-label="Code editor. Control Enter to run. Tab inserts spaces."></textarea>
+                </div>
+            </section>
+
+            <section class="output-card card" aria-label="Output">
+                <div class="output-head">
+                    <h2 id="outputTitle">Output</h2>
+                    <span class="run-status mono" id="runStatus">Ready</span>
+                    <button type="button" class="btn ghost small" id="clearOutputBtn">Clear output</button>
+                    <button type="button" class="btn ghost small" id="openPreviewBtn" hidden>Open preview ↗</button>
+                </div>
+                <pre class="console" id="consoleOut" aria-live="polite"><span class="line dim">Press Run (or Ctrl+Enter) — your output will appear here.</span></pre>
+                <iframe id="webPreview" title="Web preview" sandbox="allow-scripts allow-modals" hidden></iframe>
+                <iframe id="jsRunner" sandbox="allow-scripts" hidden aria-hidden="true"></iframe>
+                <p class="output-note" id="outputNote">Tip: use console.log(...) to print values. Infinite loops in JavaScript are isolated in a sandbox frame; Python runs in-page, so avoid infinite loops there.</p>
+            </section>
+        </div>
+
+        <section class="tips card" aria-label="Shortcuts and tips">
+            <h2>Shortcuts &amp; tips</h2>
+            <ul>
+                <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — run the code</li>
+                <li><kbd>Tab</kbd> — indent (instead of leaving the editor)</li>
+                <li><kbd>Ctrl</kbd> + <kbd>S</kbd> — save now (your code also autosaves as you type)</li>
+                <li>JavaScript runs in a sandbox; Python runs via Pyodide (WebAssembly) — first Python run downloads the runtime once.</li>
+                <li>C / C++ / Java need a real compiler — get those programs tested from my <a href="https://github.com/Atharva2565-glitch/c-programming-lab" target="_blank" rel="noreferrer">C Programming Lab</a> and <a href="https://github.com/Atharva2565-glitch/dsa-grind" target="_blank" rel="noreferrer">DSA Grind</a> repos.</li>
+            </ul>
+        </section>
+
+        <footer class="foot">
+            Code Runner by <a href="https://atharva2565-glitch.github.io/code-with-atharva-portfolio/">Atharva Suryawanshi</a> ·
+            Your code stays in this browser tab (autosaved locally) · Python powered by <a href="https://pyodide.org" target="_blank" rel="noreferrer">Pyodide</a>
+        </footer>
+    </main>
+
+    <!-- Confirm modal -->
+    <div class="overlay" id="confirmModal" hidden>
+        <div class="modal small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <h2 id="confirmTitle">Are you sure?</h2>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn ghost" id="confirmCancelBtn">Cancel</button>
+                <button type="button" class="btn danger-solid" id="confirmYesBtn">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
